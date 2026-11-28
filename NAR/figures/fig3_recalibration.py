@@ -31,7 +31,7 @@ SERIES = [  # label, color, line style, line width, marker, marker face, zorder
 T = [0.2, 0.4, 0.6, 0.8, 1.0]
 TABLES = {('ONT', 'SNV'): 'tab:somatic_purity', ('ONT', 'indel'): 'tab:somatic_indel_purity',
           ('PacBio', 'SNV'): 'tab:pacbio_somatic_snv', ('PacBio', 'indel'): 'tab:pacbio_somatic_indel'}
-ORDER = ['COLO829', 'H1437', 'H2009', 'HCC1395', 'HCC1937', 'HCC1954']
+ORDER = ['COLO829', 'H1437', 'H2009', 'HCC1395', 'HCC1937', 'HCC1954', 'HG008']
 src = open(SUPP).read()
 
 
@@ -44,7 +44,19 @@ def table(label):
     return out
 
 
+def hg008_table(vt_want):
+    i = src.index('\\label{tab:hg008-somatic}'); j = src.index('\\end{table}', i); out = {}
+    for l in src[i:j].splitlines():
+        c = [x.strip() for x in l.strip().rstrip('\\').split('&')]
+        if len(c) == 6 and c[0].lower() == vt_want.lower() and re.match(r'^[0-9.]+$', c[1]):
+            lv = min(T, key=lambda v: abs(v - float(c[1])))
+            out[('HG008', lv, c[2])] = dict(precision=float(c[3]), recall=float(c[4]), f1=float(c[5]))
+    return out
+
+
 DATA = {k: table(v) for k, v in TABLES.items()}
+DATA[('ONT', 'SNV')].update(hg008_table('SNV'))
+DATA[('ONT', 'indel')].update(hg008_table('Indel'))
 
 
 FIRST = ('_ONT', '_HKU')   # replicate order as in the DNA-fraction Supplementary figure
@@ -88,7 +100,7 @@ def figure3(by='platform', draft=None):
         for r, (vt, plat) in enumerate(rows_):
             top = 1.0 if vt == 'SNV' else 0.8
             d = DATA[(plat, vt)]; ds = names(d)
-            row = blk[r].subgridspec(1, len(ds), wspace=0.12)
+            row = blk[r].subgridspec(1, len(ds), wspace=0.14)
             first = None
             for c, name in enumerate(ds):
                 ax = fig.add_subplot(row[0, c], sharey=first); first = first or ax
@@ -96,13 +108,16 @@ def figure3(by='platform', draft=None):
                 ax.set_xlim(0.12, 1.08); ax.set_ylim(0, top); ax.set_xticks([0.2, 0.6, 1.0])
                 ax.set_yticks([0, 0.5, 1.0] if vt == 'SNV' else [0, 0.4, 0.8])
                 style_axes(ax)
-                ax.set_title(name.replace('_', ' '), fontsize=5.8, color=INK, pad=2)
+                ax.set_title(name.replace('_', ' '), fontsize=5.3 if len(ds) > 8 else 5.8,
+                             fontweight='bold' if name == 'HG008' else 'normal', color=INK, pad=2)
+                if name == 'HG008':
+                    ax.set_facecolor('#f7f6f3')
                 if c > 0:
                     ax.tick_params(labelleft=False)
                 else:
                     ax.set_ylabel(f"{'Nanopore' if plat == 'ONT' else 'PacBio HiFi'}\n{vt} F1", fontsize=6.3, color=INK)
                     if r == 0:
-                        label(ax, 'ab'[b], x=-0.75 if plat == 'ONT' else -0.55)
+                        label(ax, 'ab'[b], x=-0.85 if plat == 'ONT' else -0.55)
     fig.supxlabel('Tumor DNA fraction', fontsize=6.5, y=0.045)
     fig.legend(handles=handles(), loc='upper center', bbox_to_anchor=(0.5, 0.965), ncol=4, fontsize=6.3,
                handlelength=2.4, columnspacing=1.6, handletextpad=0.4)

@@ -107,7 +107,7 @@ def merged_b(fig=None):
                     ha='right', va='top', fontweight='bold' if m == 'LongPhase-TO' else 'normal'); y -= 0.065
         if k == 0:
             label(ax, 'a', x=-0.32, y=1.04)
-    method_legend(fig, METHODS, y=0.98)
+    method_legend(fig, METHODS, y=1.03)
     axb = fig.add_subplot(gs[0, 2])
     xs = np.array([1.2, 4.7]); axb.fill_between(xs, xs - 0.2, xs + 0.2, color=BAND, lw=0, zorder=0)
     axb.plot(xs, xs, color=MUTED, lw=0.5, zorder=1)
@@ -119,16 +119,16 @@ def merged_b(fig=None):
                         float(r[key]), s=11 if hgp else 8, marker=MK[m], facecolor='white' if hgp else COL[m],
                         edgecolor=COL[m] if hgp else 'white', lw=0.7 if hgp else 0.3, zorder=2)
         n, t = within(pl, key)
-        axb.text(0.0, 1.03 + (0.0 if m == 'LongPhase-TO' else 0.08), f'{n}/{t} within ±0.2', transform=axb.transAxes,
+        axb.text(0.0, 1.02 + (0.0 if m == 'LongPhase-TO' else 0.07), f'{n}/{t} within ±0.2', transform=axb.transAxes,
                  color=COL[m], fontsize=5.6, va='bottom', ha='left', fontweight='bold' if m == 'LongPhase-TO' else 'normal')
     for cl in LINES7:
         ref = float([r for r in pl if r['dataset'].startswith(cl)][0]['literature_ploidy'])
-        dx = {'H1437': -0.09, 'COLO829': 0.09}.get(cl, 0)
-        axb.text(ref + dx, 0.62, cl, rotation=90, fontsize=4.8, color=MUTED, ha='center', va='bottom')
+        dx = {'HCC1395': -0.14, 'H1437': 0.0, 'COLO829': 0.14}.get(cl, 0)
+        axb.text(ref + dx, 0.65, cl, rotation=90, fontsize=4.6, color=MUTED, ha='center', va='bottom')
     axb.set_xlim(1.2, 4.7); axb.set_ylim(0.6, 5.0); axb.set_aspect('equal')
     axb.set_xticks([2, 3, 4]); axb.set_yticks([1, 2, 3, 4, 5])
-    axb.set_xlabel('Reference ploidy'); axb.set_ylabel('Estimated ploidy'); 
-    label(axb, 'b', x=-0.32, y=1.12)
+    axb.set_xlabel('Reference ploidy'); axb.set_ylabel('Estimated ploidy');
+    label(axb, 'b', x=-0.28, y=1.04)
     fig.text(0.5, -0.04, 'Open symbols: HG008 (reference ploidy = NIST mean copy number 1.47)', ha='center', fontsize=5.6, color=INK2)
     if own:
         fig.savefig(os.path.join(OUT, 'fig4ab_merged_B.png'), bbox_inches='tight', facecolor='white')

@@ -49,8 +49,20 @@ LEVELS = [0.2, 0.4, 0.6, 0.8, 1.0]
 for p in pts:
     p['level'] = min(LEVELS, key=lambda v: abs(v - p['expected'])); p['err'] = abs(p['estimate'] - p['expected'])
 
-pl = [r for r in tsv(os.path.join(REV, 'ploidy_accuracy_ONT_PacBio.tsv'))
-      if r['method'] == 'LongPhase-TO(DeepSomatic-TO)' and 'dedup' not in r['dataset']]
+def supp_ploidy_table(label='tab:ploidy-accuracy'):
+    s = open(SUPP).read()
+    i = s.index('\\label{%s}' % label); j = s.index('\\end{longtable}', i)
+    out = []
+    for l in s[i:j].splitlines():
+        if l.count('&') == 5 and re.match(r'^\s*[A-Za-z0-9\\_]+\s*&\s*(ONT|PacBio HiFi)\s*&', l):
+            c = [x.strip().replace('\\_', '_').replace('$^{*}$', '') for x in l.strip().rstrip('\\').split('&')]
+            out.append({'dataset': c[0], 'platform': c[1], 'target_tdf': c[2],
+                        'literature_ploidy': c[3], 'purple_java_ploidy': 'NA' if c[4] == 'n.a.' else c[4],
+                        'ploidy': c[5]})
+    return out
+
+
+pl = supp_ploidy_table()
 LINES = ['COLO829', 'H1437', 'H2009', 'HCC1395', 'HCC1937', 'HCC1954']
 hg = tsv(os.path.join(REV, 'hg008_ONT_cn_loh.tsv'))
 HG = {m: sorted([r for r in hg if r['method'].startswith(m[:6])], key=lambda r: float(r['truth_tdf']))

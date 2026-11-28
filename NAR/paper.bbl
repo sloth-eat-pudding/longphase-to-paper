@@ -3,44 +3,44 @@
 \bibitem{vogelstein2013}
 Vogelstein, B., Papadopoulos, N., Velculescu, V., Zhou, S., Diaz, L.~J., and
   Kinzler, K. (2013)
-Cancer genome landscapes..
-{\em Science,} {\bf 339}(6127), 1546–1558.
+Cancer genome landscapes.
+{\em Science,} {\bf 339}(6127), 1546--1558.
 
 \bibitem{stratton2009}
 Stratton, M., Campbell, P., and Futreal, P. (2009)
-The cancer genome..
-{\em Nature,} {\bf 458}(7239), 719–724.
+The cancer genome.
+{\em Nature,} {\bf 458}(7239), 719--724.
 
 \bibitem{vogelstein2004}
 Vogelstein, B. and Kinzler, K. (2004)
-Cancer genes and the pathways they control..
-{\em Nature Medicine,} {\bf 10}(8), 789–799.
+Cancer genes and the pathways they control.
+{\em Nature Medicine,} {\bf 10}(8), 789--799.
 
 \bibitem{garg2021}
 Garg, S. (2021)
-Computational methods for chromosome-scale haplotype reconstruction..
+Computational methods for chromosome-scale haplotype reconstruction.
 {\em Genome Biology,} {\bf 22}(1), 101.
 
 \bibitem{glusman2014}
 Glusman, G., Cox, H.~C., and Roach, J.~C. (2014)
-Whole-genome haplotyping approaches and genomic medicine..
+Whole-genome haplotyping approaches and genomic medicine.
 {\em Genome Medicine,} {\bf 6}(9), 73.
 
 \bibitem{warburton2023}
 Warburton, P. and Sebra, R. (2023)
-Long-Read DNA Sequencing: Recent Advances and Remaining Challenges..
-{\em Annual Review of Genomics and Human Genetics,} {\bf 24}, 109–132.
+Long-Read DNA Sequencing: Recent Advances and Remaining Challenges.
+{\em Annual Review of Genomics and Human Genetics,} {\bf 24}, 109--132.
 
 \bibitem{maestri2020}
 Maestri, S., Maturo, M., Cosentino, E., Marcolungo, L., Iadarola, B.,
   Fortunati, E., Rossato, M., and Delledonne, M. (2020)
 A Long-Read Sequencing Approach for Direct Haplotype Phasing in Clinical
-  Settings..
+  Settings.
 {\em International Journal of Molecular Sciences,} {\bf 21}(23), 9177.
 
 \bibitem{martin2016}
-Martin, M., Patterson, M., Garg, S., O~Fischer, S., Pisanti, N., Klau, G.~W.,
-  Sch{\"o}enhuth, A., and Marschall, T. (2016)
+Martin, M., Patterson, M., Garg, S., Fischer, S.~O., Pisanti, N., Klau, G.~W.,
+  Sch{\"o}nhuth, A., and Marschall, T. (2016)
 WhatsHap: fast and accurate read-based phasing.
 {\em bioRxiv,} p. 085050.
 
@@ -58,14 +58,14 @@ LongPhase: an ultra-fast chromosome-scale phasing algorithm for small and large
 
 \bibitem{nowell1976}
 Nowell, P. (1976)
-The clonal evolution of tumor cell populations..
-{\em Science,} {\bf 194}(4260), 23–28.
+The clonal evolution of tumor cell populations.
+{\em Science,} {\bf 194}(4260), 23--28.
 
 \bibitem{poplin2018}
 Poplin, R., Chang, P., Alexander, D., Schwartz, S., Colthurst, T., et al.
   (2018)
-A universal SNP and small-indel variant caller using deep neural networks..
-{\em Nature Biotechnology,} {\bf 36}(10), 983–987.
+A universal SNP and small-indel variant caller using deep neural networks.
+{\em Nature Biotechnology,} {\bf 36}(10), 983--987.
 
 \bibitem{kolesnikov2023}
 Kolesnikov, A., Cook, D., Nattestad, M., Brambrink, L., McNulty, B., Gorzynski,
@@ -77,8 +77,8 @@ Local read haplotagging enables accurate long-read small variant calling.
 \bibitem{zheng2022}
 Zheng, Z., Li, S., Su, J., Leung, A., Lam, T., and Luo, R. (2022)
 Symphonizing pileup and full-alignment for deep learning-based long-read
-  variant calling..
-{\em Nature Computational Science,} {\bf 2}(12), 797–803.
+  variant calling.
+{\em Nature Computational Science,} {\bf 2}(12), 797--803.
 
 \bibitem{park2024}
 Park, J., Cook, D.~E., Chang, P.-C., Kolesnikov, A., Brambrink, L., Mier,
@@ -87,17 +87,17 @@ Park, J., Cook, D.~E., Chang, P.-C., Kolesnikov, A., Brambrink, L., Mier,
   Pushel, I., Lansdon, L.~A., Bi, C., Walter, A., Gibson, M., Pastinen, T.,
   Reiman, R., Mankame, S., Ranallo-Benavidez, T.~R., Brown, C., Robine, N.,
   Barthel, F.~P., Farooqi, M.~S., Miga, K.~H., Carroll, A., Kolmogorov, M.,
-  Paten, B., and Shafin, K. (2025)
+  Paten, B., and Shafin, K. (2026)
 Accurate somatic small variant discovery for multiple sequencing technologies
   with {DeepSomatic}.
-{\em Nature Biotechnology,}.
+{\em Nature Biotechnology,} {\bf 44}(9), 1569--1578.
 
 \bibitem{zheng2023}
 Zheng, Z., Chen, L., Su, J., Yu, X., He, M., Lee, Y.-L., Lam, T.-W., and Luo,
   R. (2026)
 {ClairS}: a deep-learning method for long-read tumor--normal pair somatic small
   variant calling.
-{\em Nature Methods,}.
+{\em Nature Methods,} {\bf 23}(8), 1507--1520.
 
 \bibitem{keskus2025}
 Keskus, A.~G., Bryant, A., Ahmad, T., Yoo, B., Aganezov, S., Goretsky, A.,
@@ -115,40 +115,41 @@ Keskus, A.~G., Bryant, A., Ahmad, T., Yoo, B., Aganezov, S., Goretsky, A.,
 Cibulskis, K., Lawrence, M.~S., Carter, S.~L., Sivachenko, A., Jaffe, D.,
   Sougnez, C., Gabriel, S., Meyerson, M., Lander, E.~S., and Getz, G. (2013)
 Sensitive detection of somatic point mutations in impure and heterogeneous
-  cancer samples..
-{\em Nature Biotechnology,} {\bf 31}(3), 213–219.
+  cancer samples.
+{\em Nature Biotechnology,} {\bf 31}(3), 213--219.
 
 \bibitem{koboldt2012}
 Koboldt, D.~C., Zhang, Q., Larson, D.~E., Shen, D., McLellan, M.~D., Lin, L.,
   Miller, C.~A., Mardis, E.~R., Ding, L., and Wilson, R.~K. (2012)
 VarScan 2: somatic mutation and copy number alteration discovery in cancer by
-  exome sequencing..
-{\em Genome Research,} {\bf 22}(3), 568–576.
+  exome sequencing.
+{\em Genome Research,} {\bf 22}(3), 568--576.
 
 \bibitem{larson2012}
 Larson, D.~E., Harris, C.~C., Chen, K., Koboldt, D.~C., Abbott, T.~E., Dooling,
   D.~J., Ley, T.~J., Mardis, E.~R., Wilson, R.~K., and Ding, L. (2012)
 SomaticSniper: identification of somatic point mutations in whole genome
-  sequencing data..
-{\em Bioinformatics,} {\bf 28}(3), 311–317.
+  sequencing data.
+{\em Bioinformatics,} {\bf 28}(3), 311--317.
 
 \bibitem{sun2018}
 Sun, J., He, Y., Sanford, E., Montesion, M., Frampton, G., et al. (2018)
 A computational approach to distinguish somatic vs. germline origin of genomic
   alterations from deep sequencing of cancer specimens without a matched
-  normal..
+  normal.
 {\em PLoS Computational Biology,} {\bf 14}(2), e1005965.
 
 \bibitem{hiltemann2015}
-Hiltemann, S., Jenster, G., Trapman, J., van, d. S.~P., and Stubbs, A. (2015)
+Hiltemann, S., Jenster, G., Trapman, J., {van der Spek}, P., and Stubbs, A.
+  (2015)
 Discriminating somatic and germline mutations in tumor DNA samples without
-  matching normals..
-{\em Genome Research,} {\bf 25}(9), 1382–1390.
+  matching normals.
+{\em Genome Research,} {\bf 25}(9), 1382--1390.
 
 \bibitem{huang2018}
 Huang, K.-L., Mashl, R.~J., Wu, Y., Ritter, D.~I., Wang, J., et al. (2018)
-Pathogenic Germline Variants in 10,389 Adult Cancers..
-{\em Cell,} {\bf 173}(2), 355–370.e14.
+Pathogenic Germline Variants in 10,389 Adult Cancers.
+{\em Cell,} {\bf 173}(2), 355--370.e14.
 
 \bibitem{chen2025}
 Chen, L., Zheng, Z., Su, J., Yu, X., Wong, A. O.~K., Zhang, J., Lee, Y.-L., and
@@ -161,7 +162,7 @@ Chen, L., Zheng, Z., Su, J., Yu, X., Wong, A. O.~K., Zhang, J., Lee, Y.-L., and
 Nichols, C.~A., Gibson, W.~J., Brown, M.~S., Kosmicki, J.~A., Busanovich,
   J.~P., et al. (2020)
 Loss of heterozygosity of essential genes represents a widespread class of
-  potential cancer vulnerabilities..
+  potential cancer vulnerabilities.
 {\em Nature Communications,} {\bf 11}(1), 2517.
 
 \bibitem{regan2024}
@@ -174,35 +175,35 @@ Megabase-scale loss of heterozygosity provoked by {CRISPR-Cas9} {DNA}
 
 \bibitem{hwang2021}
 Hwang, M., Mog, B., Douglass, J., Pearlman, A., Hsiue, E., et al. (2021)
-Targeting loss of heterozygosity for cancer-specific immunotherapy..
+Targeting loss of heterozygosity for cancer-specific immunotherapy.
 {\em Proceedings of the National Academy of Sciences,} {\bf 118}(12),
   e2022410118.
 
 \bibitem{yadav2015}
 Yadav, V. and De, S. (2015)
 An assessment of computational methods for estimating purity and clonality
-  using genomic data derived from heterogeneous tumor tissue samples..
-{\em Briefings in Bioinformatics,} {\bf 16}(2), 232–241.
+  using genomic data derived from heterogeneous tumor tissue samples.
+{\em Briefings in Bioinformatics,} {\bf 16}(2), 232--241.
 
 \bibitem{zheng2017}
 Zheng, X., Zhang, N., Wu, H., and Wu, H. (2017)
 Estimating and accounting for tumor purity in the analysis of DNA methylation
-  data from cancer studies..
+  data from cancer studies.
 {\em Genome Biology,} {\bf 18}(1), 17.
 
 \bibitem{rhee2018}
 Rhee, J., Jung, Y., Kim, K., Yoo, J., Kim, J., Lee, Y., Ko, Y., Lee, H., Cho,
   B., and Kim, T. (2018)
 Impact of Tumor Purity on Immune Gene Expression and Clustering Analyses across
-  Multiple Cancer Types..
-{\em Cancer Immunology Research,} {\bf 6}(1), 87–97.
+  Multiple Cancer Types.
+{\em Cancer Immunology Research,} {\bf 6}(1), 87--97.
 
 \bibitem{foltz2024}
 Foltz, S.~M., Li, Y., Yao, L., Terekhanova, N.~V., Weerasinghe, A., et al.
   (2024)
 Somatic mutation phasing and haplotype extension using linked-reads in multiple
-  myeloma..
-{\em bioRxiv,} p. 2024.
+  myeloma.
+{\em bioRxiv,} p. 2024.08.09.607342.
 
 \bibitem{elrick2025}
 Elrick, H., Sauer, C.~M., Espejo Valle-Incl{\'a}n, J., et al. (2025)
@@ -218,14 +219,14 @@ Ahmad, T., Keskus, A.~G., Aganezov, S., Goretsky, A., Rodriguez, I., Yoo, B.,
   Farooqi, M.~S., Dean, M., and Kolmogorov, M. (2025)
 {Wakhan}: reconstruction of chromosome-scale copy number profiles of tumor
   genomes with long-read sequencing.
-{\em medRxiv,}.
+{\em medRxiv,} p. 2025.12.11.25342098.
 
 \bibitem{paulin2026}
 Paulin, L.~F., Shi, M., Fu, Y., Zheng, X., Au-Yeung, G., Bowtell, D., Chen, J.,
   Liang, Y., Hammer, C., and Sedlazeck, F.~J. (2026)
 Comprehensive detection of genetic and epigenetic alterations in cancer using
   long reads with {TumorLens}.
-{\em medRxiv,}.
+{\em medRxiv,} p. 2026.03.18.26348569.
 
 \bibitem{vanloo2010}
 Van~Loo, P., Nordgard, S.~H., Lingj{\ae}rde, O.~C., Russnes, H.~G., Rye, I.~H.,
@@ -256,13 +257,20 @@ Deep whole-genome sequencing of 3 cancer cell lines on 2 sequencing platforms.
 
 \bibitem{recillastarga2022}
 Recillas-Targa, F. (2022)
-Cancer Epigenetics: An Overview..
+Cancer Epigenetics: An Overview.
 {\em Archives of Medical Research,} {\bf 53}(8), 732--740.
 
 \bibitem{zhang2015}
 Zhang, N., Wu, H., Zhang, W., Wang, J., Wu, H., and Zheng, X. (2015)
-Predicting tumor purity from methylation microarray data..
+Predicting tumor purity from methylation microarray data.
 {\em Bioinformatics,} {\bf 31}(21), 3401--3405.
+
+\bibitem{bielski2018}
+Bielski, C.~M., Zehir, A., Penson, A.~V., Donoghue, M. T.~A., Chatila, W.,
+  Armenia, J., Chang, M.~T., Schram, A.~M., Jonsson, P., Bandlamudi, C., et al.
+  (2018)
+Genome doubling shapes the evolution and prognosis of advanced cancers.
+{\em Nature Genetics,} {\bf 50}(8), 1189--1195.
 
 \bibitem{nikzainal2012}
 Nik-Zainal, S., Van~Loo, P., Wedge, D.~C., Alexandrov, L.~B., Greenman, C.~D.,

@@ -221,7 +221,7 @@ The OR combines alternative candidate-level evidence routes. It does not replace
 \subsection{Methylation-aware recalibration of somatic variants}
 \label{app:methylation-recalibration}
 
-Long-read platforms report 5-methylcytosine (5mC) status per read, allowing the CpG methylation neighborhood of each candidate to be examined at single-read resolution. LongPhase-TO provides an optional additional recalibration of the somatic candidates retained by the triplet-graph model. The step is off by default and is enabled with the option \texttt{--methyl-xgb}. It requires alignments with 5mC tags and runs only when the tumor DNA fraction is 0.7 or lower. Otherwise, the triplet-graph output is returned unchanged. The main benchmarks of this study did not use this step. The rationale is developmental: a somatic variant arises post-zygotically within a tumor subpopulation that carries a characteristic CpG methylation state, whereas admixed normal cells retain the germline state. Consequently, reads carrying the somatic alternate allele tend to share a single methylation state (methylation-``pure''), whereas reads carrying the reference allele are a mixture of tumor- and normal-derived molecules and are therefore methylation-``mixed''. Germline variants, which segregate in both compartments, yield methylation heterogeneity on both alleles, and sequencing or alignment artifacts produce no reproducible allelic asymmetry. This module is applied to both somatic SNV and indel candidates, and the accompanying schematics illustrate the indel case.
+Long-read platforms report 5-methylcytosine (5mC) status per read, allowing the CpG methylation neighborhood of each candidate to be examined at single-read resolution. LongPhase-TO provides an optional additional recalibration of the somatic candidates retained by the triplet-graph model. The step is off by default and is enabled with the option \texttt{--methyl-xgb}. It requires alignments with 5mC tags. In the current release, the filter is gated to samples whose supplied or estimated tumor DNA fraction is 0.7 or lower so as to avoid recall loss near full tumor content; otherwise, the triplet-graph output is returned unchanged. To characterize the fraction-dependent behavior of this module across the full dilution range and motivate that threshold, the separate evaluation runs in Supplementary Table~\ref{tab:methylation_recalibration} applied the methylation classifier across all five fractions from 0.2 to 1.0. The main benchmarks of this study did not use this step. The rationale is developmental: a somatic variant arises post-zygotically within a tumor subpopulation that carries a characteristic CpG methylation state, whereas admixed normal cells retain the germline state. Consequently, reads carrying the somatic alternate allele tend to share a single methylation state (methylation-``pure''), whereas reads carrying the reference allele are a mixture of tumor- and normal-derived molecules and are therefore methylation-``mixed''. Germline variants, which segregate in both compartments, yield methylation heterogeneity on both alleles, and sequencing or alignment artifacts produce no reproducible allelic asymmetry. This module is applied to both somatic SNV and indel candidates, and the accompanying schematics illustrate the indel case.
 
 For each candidate, reads are partitioned by the allele they carry at the candidate locus, reference-allele reads and alternate-allele reads, and the CpG sites falling within a symmetric window of \(\pm d\) base pairs around the candidate position (\(d=2{,}000\) by default) are analyzed. Ten features are computed and grouped into three complementary views of the local methylation pattern (Supplementary Figure~\ref{fig:met-methylation-overview}).
 
@@ -254,7 +254,7 @@ This section gives the constants, edge cases and command-line options of the cop
 
 \subsubsection{Inputs and candidate solutions}
 
-AMBER and COBALT read the alignments in the same pass as the phasing step, and their outputs go to PURPLE in memory. AMBER counts alleles at the sites of the AMBER germline panel with a minimum base quality of 13 and a minimum mapping quality of 50. COBALT counts reads in 1-kb windows with a minimum mapping quality of 10 and segments the GC-normalized depth ratios with a piecewise-constant fit. The segmentation penalty of this fit is 1,000, whereas the COBALT default is 100. In the tumor-only fit, PURPLE scores every combination of a cellular purity from 0.08 to 1.00 in steps of 0.01 and a ploidy from 1 to 8, in steps of 0.02 up to 3, 0.05 up to 5 and 0.1 up to 8, as in PURPLE 4.4. Chromosomes X and Y do not enter the fit, whereas PURPLE 4.4 excludes only chromosome Y.
+LongPhase-TO implements modified C++ modules adapted from the tumor-only algorithms of AMBER 4.3, COBALT 3.0 and PURPLE 4.4 directly inside \texttt{longphase-to phase} (no external Java tools are invoked). The AMBER and COBALT consumers share the BAM scan with the phasing step in memory and pass their profiles directly to the modified PURPLE fitter, which incorporates LOH-aware BAF restoration, phased haplotype BAF calculation, an LOH-implied DNA fraction window and 2$\times$ integer-lattice ploidy scale correction. The AMBER module counts alleles at the sites of the AMBER germline panel with a minimum base quality of 13 and a minimum mapping quality of 50. The COBALT module counts reads in 1-kb windows with a minimum mapping quality of 10 and segments the GC-normalized depth ratios with a piecewise-constant fit (segmentation penalty 1,000, compared with the COBALT default of 100). In the tumor-only fit, the PURPLE module scores every combination of a cellular purity from 0.08 to 1.00 in steps of 0.01 and a ploidy from 1 to 8, in steps of 0.02 up to 3, 0.05 up to 5 and 0.1 up to 8, as in PURPLE 4.4. Chromosomes X and Y do not enter the fit, whereas PURPLE 4.4 excludes only chromosome Y.
 
 \subsubsection{Restoring BAF in LOH segments}
 
@@ -325,9 +325,25 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
   \end{tabular}
 \end{table}
 
+\subsection{Downstream biallelic inactivation and clonal timing analysis}\label{supp:downstream}
+
+Downstream analyses used the phased VCFs, LOH BED files and integrated copy-number outputs generated by LongPhase-TO (\texttt{401d586}, $\lambda=0.8$, with DeepSomatic-TO input and optional normal-panel germline filtering) across all 15 pure-tumor datasets (eight nanopore cell lines with deduplicated HCC1937, six PacBio HiFi cell lines and HG008) and their 0.6 tumor DNA fraction mixtures (30 runs in total).
+
+\subsubsection{Biallelic tumor suppressor inactivation and cis/trans phasing}
+Tumor suppressor genes were taken from the OncoKB Cancer Gene List (all 408 genes whose Gene Type includes TSG, of which 202 are also in COSMIC CGC v99), with Ensembl 113 GRCh38 gene coordinates. Every phased VCF record within $\pm 5$ kb of each gene was annotated with Ensembl VEP 113 (canonical transcript) and ClinVar (exact allele match). Qualifying hits comprised: (i) somatic stop-gained, frameshift, splice-acceptor, splice-donor, start-lost or missense variants on HP1-1 or HP2-1; (ii) germline variants (or homozygous calls inside LOH with VAF $\ge 0.8$) annotated as ClinVar Pathogenic/Likely\_pathogenic or carrying a truncating consequence. A gene was classified as homozygous deletion (\texttt{homdel}) when an integrated copy-number segment with total copy number $< 0.5$ overlapped the gene body (excluding chromosome Y), as \texttt{hit+LOH} when a qualifying hit lay inside a LongPhase-TO LOH segment on the retained haplotype, and as \texttt{trans} or \texttt{cis} when two qualifying hits lay in the same phase block on opposite or identical parental haplotypes, respectively. Biallelic summary counts in the main text and Supplementary Table~\ref{tab:downstream-summary} restrict somatic hits to truth-validated true positives.
+
+\subsubsection{Timing of somatic SNVs relative to LOH}
+For every truth-validated somatic SNV inside a LongPhase-TO LOH segment with integrated total copy number $c$, rounded major copy number $M$, and fitted cellular purity $\rho$, haplotagged reads (\texttt{longphase-to haplotag}) were used to count alternate and reference alleles on the retained haplotype. Under diploid normal admixture and per-run sequencing error rate $\varepsilon$ (measured as the reference-allele fraction on retained-haplotype reads at homozygous germline sites inside LOH), the expected alternate-allele fraction on retained-haplotype reads is $p_{\mathrm{early}} = \rho M / \{\rho M + 2(1-\rho)\}$ for an early (pre-LOH / pre-gain) mutation and $p_{\mathrm{late}} = \rho / \{\rho M + 2(1-\rho)\}$ for a late (post-gain) mutation, adjusted as $p' = p(1-\varepsilon) + (1-p)\varepsilon$. Sites with $M \le 1$ were labeled uninformative; remaining sites were tested against $p'_{\mathrm{early}}$ and $p'_{\mathrm{late}}$ with a two-sided binomial test ($\alpha = 0.05$) and assigned to early, late or ambiguous.
+
 \clearpage
 \section{Supplementary Figures}
 \FloatBarrier
+
+\begin{figure}
+  \centering
+  \pandocbounded{\includegraphics[width=0.92\textwidth,keepaspectratio]{block_sum_grouped_bar.png}}
+  \caption[Total phased haplotype length across cell-line datasets]{Total length of phased haplotype blocks (block sum, Mbp) for HapCUT2, WhatsHap, LongPhase and LongPhase-TO across eight nanopore datasets from six cancer cell lines (pure tumor, deduplicated HCC1937). Exact values are listed in Supplementary Table~\ref{tab:phasing-performance}.}\label{fig:block-sum}
+\end{figure}
 
 % \begin{figure}
 %   \centering
@@ -381,7 +397,7 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
 \begin{figure}
   \centering
   \pandocbounded{\includegraphics[width=\textwidth,keepaspectratio]{figures/supp_recal_pacbio_snv.pdf}}
-  \caption[Somatic SNV recalibration transfers to PacBio HiFi]{Somatic SNV recalibration transfers to PacBio HiFi. F1-score, precision and recall of ClairS-TO and DeepSomatic-TO SNV calling, with LongPhase-TO recalibration (solid colored lines) and alone (gray dashed lines, open circles for ClairS-TO and open squares for DeepSomatic-TO), for the six PacBio HiFi cell-line datasets across tumor DNA fractions from 20\% to 100\%. Both callers were run with their PacBio HiFi models, whereas the triplet-graph coefficients and site-level thresholds were those fitted on nanopore data (HCC1395\_HKU at 0.6 tumor DNA fraction) and were applied without refitting. Recalibration raised mean SNV F1 from 0.58 to 0.67 for ClairS-TO and from 0.60 to 0.72 for DeepSomatic-TO, improving 28 and 26 of 30 points. Per-mixture values are given in Supplementary Table~\ref{tab:pacbio_somatic_snv}.}\label{fig:pacbio-snv-recalibration}
+  \caption[Somatic SNV recalibration transfers to PacBio HiFi]{Somatic SNV recalibration transfers to PacBio HiFi. F1-score, precision and recall of ClairS-TO and DeepSomatic-TO SNV calling, with LongPhase-TO recalibration (solid colored lines) and alone (gray dashed lines, open circles for ClairS-TO and open squares for DeepSomatic-TO), for the six PacBio HiFi cell-line datasets across tumor DNA fractions from 20\% to 100\%. Both callers were run with their PacBio HiFi models, whereas the triplet-graph coefficients and site-level thresholds were those fitted on nanopore data (HCC1395\_HKU at 0.6 tumor DNA fraction) and were applied without refitting. Recalibration raised mean SNV F1 from 0.58 to 0.67 for ClairS-TO and from 0.60 to 0.70 for DeepSomatic-TO, improving 28 and 24 of 30 points. Per-mixture values are given in Supplementary Table~\ref{tab:pacbio_somatic_snv}.}\label{fig:pacbio-snv-recalibration}
 \end{figure}
 
 \begin{figure}
@@ -524,7 +540,7 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
     \node[stage, below=of phasing] (estimate) {Tumor DNA fraction\\estimation};
     \node[decision, below=10mm of estimate] (threshold) {Estimate $>0.9$?};
     \node[branch, below left=11mm and 3mm of threshold] (retain) {Retain the initial\\phasing result};
-    \node[branch, below right=11mm and 3mm of threshold] (repeat) {Treat variants not marked by normal-panel resources as somatic; repeat phasing once using the existing LOH map};
+    \node[branch, below right=11mm and 3mm of threshold] (repeat) {Treat variants not labeled as germline by the caller as somatic; repeat phasing once using the existing LOH map};
 
     \draw[flow] (recalibration) |- (phasing);
     \draw[flow] (loh) |- (phasing);
@@ -557,7 +573,7 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
 {\small
 \begin{longtable}{@{}llllll@{}}
   \caption[Nanopore cell-line datasets and benchmark sources with coverage]%
-  {Nanopore cell-line datasets and corresponding benchmark truth sets, with normal and tumor coverages. All eight datasets were generated by Oxford Nanopore sequencing. The Source column names the group that produced the reads (HKU, NYGC, ONT or UCSC) and not the sequencing platform, and the Benchmark column names the origin of the somatic truth set (SEQC2, NYGC or DeepSomatic). In particular, COLO829\_NYGC denotes nanopore reads produced by NYGC, evaluated against the NYGC somatic truth set.}
+  {Nanopore cell-line datasets and corresponding benchmark truth sets, with normal and tumor coverages. All eight datasets were generated by Oxford Nanopore sequencing. The Source column names the group that produced the reads (HKU, NYGC, ONT or UCSC) and not the sequencing platform, and the Benchmark column names the origin of the somatic truth set (SEQC2, NYGC or DeepSomatic). In particular, COLO829\_NYGC denotes nanopore reads produced by NYGC, evaluated against the NYGC somatic truth set. Results for the independent GIAB HG008-T / HG008-N-P nanopore mixtures are reported in Supplementary Tables~\ref{tab:hg008-phasing}, \ref{tab:hg008-somatic} and~\ref{tab:hg008}.}
   \label{tab:cell-line-datasets-and-benchmark-sources}\\
   \toprule
   Dataset & Cancer type & Source & Benchmark & Normal coverage & Tumor coverage \\
@@ -619,10 +635,10 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
     HCC1395\_NYGC & LongPhase    & 0.468 & 21057 & 279702   & 1980748528 \\
     HCC1395\_NYGC & LongPhase-TO & 0.693 & 5227  & 13441849 & 2726465382 \\
     \addlinespace
-    HCC1937\_UCSC & HapCUT2      & 0.402 & 4537  & 1447908  & 2430726898 \\
-    HCC1937\_UCSC & WhatsHap     & 0.401 & 4650  & 1420186  & 2425582425 \\
-    HCC1937\_UCSC & LongPhase    & 0.375 & 4517  & 1513047  & 2454370721 \\
-    HCC1937\_UCSC & LongPhase-TO & 0.713 & 1135  & 25207324 & 2830053891 \\
+    HCC1937\_UCSC & HapCUT2      & 0.402 & 4537  & 1787597  & 2494051418 \\
+    HCC1937\_UCSC & WhatsHap     & 0.401 & 4650  & 1782279  & 2490819550 \\
+    HCC1937\_UCSC & LongPhase    & 0.375 & 4517  & 1780082  & 2525801034 \\
+    HCC1937\_UCSC & LongPhase-TO & 0.713 & 1135  & 30449055 & 2875571394 \\
     \addlinespace
     HCC1954\_UCSC & HapCUT2      & 0.652 & 1969  & 5927639  & 2711566888 \\
     HCC1954\_UCSC & WhatsHap     & 0.650 & 1999  & 5908073  & 2710095182 \\
@@ -754,10 +770,10 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
     HCC1395\_NYGC  & ASCAT (TO)                   & 59.07 & 584  & 1698371776 & 16795656  \\
     HCC1395\_NYGC  & LongPhase-TO (ClairS-TO)      & 50.74 & 220  & 1458689344 & 26501707  \\
     HCC1395\_NYGC  & LongPhase-TO (DeepSomatic-TO) & 51.86 & 253  & 1490967218 & 29068243  \\
-    HCC1937\_UCSC  & ASCAT (T+N)                  & 60.44 & 4483 & 1737671187 &  2214193  \\
-    HCC1937\_UCSC  & ASCAT (TO)                   & 62.07 & 389  & 1784605418 & 20879693  \\
-    HCC1937\_UCSC  & LongPhase-TO (ClairS-TO)      & 55.86 & 169  & 1606116347 & 40921298  \\
-    HCC1937\_UCSC  & LongPhase-TO (DeepSomatic-TO) & 56.05 & 170  & 1611305118 & 43800261  \\
+    HCC1937\_UCSC  & ASCAT (T+N)                  & 56.15 & 4483 & 1614277920 &  2956625  \\
+    HCC1937\_UCSC  & ASCAT (TO)                   & 59.96 & 389  & 1723955387 & 21700269  \\
+    HCC1937\_UCSC  & LongPhase-TO (ClairS-TO)      & 51.85 & 169  & 1490640260 & 36048849  \\
+    HCC1937\_UCSC  & LongPhase-TO (DeepSomatic-TO) & 52.20 & 170  & 1500859355 & 31417017  \\
     HCC1954\_UCSC  & ASCAT (T+N)                  & n.a. & n.a. & n.a. & n.a. \\
     HCC1954\_UCSC  & ASCAT (TO)                   & 58.72 & 1341 & 1688216927 &  2812944  \\
     HCC1954\_UCSC  & LongPhase-TO (ClairS-TO)      & 9.55 & 147  &  274660981 & 16263599  \\
@@ -1197,7 +1213,10 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
   calling, for the five datasets with 5-methylcytosine calls available. Fraction is the
   tumor DNA fraction. LP-TO denotes LongPhase-TO, (hap) is haplotype-aware
   recalibration alone and (hap+5mC) adds the optional methylation-aware step. These runs are
-  separate from the main benchmark, which did not use the methylation-aware step.}
+  separate from the main benchmark (which did not use the methylation-aware step) and evaluated the
+  methylation classifier across the full 0.2 to 1.0 dilution series; the lack of benefit or slight
+  recall reduction at 0.8 and 1.0 motivates gating the released \texttt{--methyl-xgb} option to
+  samples with tumor DNA fraction $\le 0.7$.}
   \label{tab:methylation_recalibration}\\
   \toprule
   Sample & Type & Fraction & Variant caller & Precision & Recall & F1-score \\
@@ -1475,7 +1494,7 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
   HCC1937\_UCSC & Indel & 0.4 & DeepSomatic-TO+LP (hap+5mC) & 0.621 & 0.266 & 0.373 \\
   HCC1937\_UCSC & Indel & 0.2 & ClairS-TO & 0.017 & 0.024 & 0.020 \\
   HCC1937\_UCSC & Indel & 0.2 & ClairS-TO+LP (hap) & 0.054 & 0.047 & 0.050 \\
-  HCC1937\_UCSC & Indel & 0.2 & ClairS-TO+LP (hap+5mC) & 0.28 & 0.041 & 0.072 \\
+  HCC1937\_UCSC & Indel & 0.2 & ClairS-TO+LP (hap+5mC) & 0.280 & 0.041 & 0.072 \\
   HCC1937\_UCSC & Indel & 0.2 & DeepSomatic-TO & 0.063 & 0.113 & 0.081 \\
   HCC1937\_UCSC & Indel & 0.2 & DeepSomatic-TO+LP (hap) & 0.262 & 0.095 & 0.139 \\
   HCC1937\_UCSC & Indel & 0.2 & DeepSomatic-TO+LP (hap+5mC) & 0.535 & 0.083 & 0.144 \\
@@ -2115,6 +2134,72 @@ All analyses used the values in Supplementary Table~\ref{tab:tdf-parameters}. Th
 \end{table}
 % <<< revision tables
 
+\begin{table}[htbp]
+  \centering
+  \caption[Downstream biallelic TSG inactivation and clonal SNV timing]%
+  {Per-dataset summary of downstream biological analyses at 1.0 tumor DNA fraction across all 15 datasets (408 OncoKB tumor suppressor genes and truth-validated somatic SNVs inside LongPhase-TO LOH segments). Hit + LOH and HOMDEL report biallelic tumor suppressor genes; zero validated somatic SNVs were placed on the lost haplotype in any dataset. Early (\%) is the percentage of timed (early plus late) SNVs classified as early (pre-LOH / pre-duplication).}
+  \label{tab:downstream-summary}
+  \footnotesize
+  \begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    Dataset & Platform & Hit + LOH & HOMDEL & Early & Late & Ambiguous & Uninformative & Early (\%) \\
+    \midrule
+    COLO829\_ONT & ONT & 1 & 0 & 6,057 & 411 & 893 & 27 & 93.6\% \\
+    COLO829\_NYGC & ONT & 1 & 0 & 5,962 & 317 & 1,052 & 120 & 95.0\% \\
+    H1437\_UCSC & ONT & 2 & 4 & 7,653 & 2,467 & 2,364 & 207 & 75.6\% \\
+    H2009\_UCSC & ONT & 5 & 1 & 14,644 & 7,824 & 2,891 & 3,648 & 65.2\% \\
+    HCC1395\_HKU & ONT & 5 & 3 & 3,372 & 4,034 & 1,787 & 314 & 45.5\% \\
+    HCC1395\_NYGC & ONT & 5 & 4 & 4,668 & 5,104 & 2,651 & 540 & 47.8\% \\
+    HCC1937\_UCSC & ONT & 6 & 1 & 1,363 & 2,525 & 3,140 & 153 & 35.1\% \\
+    HCC1954\_UCSC & ONT & 1 & 0 & 118 & 837 & 417 & 7 & 12.4\% \\
+    HG008 & ONT & 4 & 0 & 46 & 29 & 10 & 1,983 & 61.3\% \\
+    \addlinespace
+    COLO829\_PacBio & PacBio HiFi & 2 & 0 & 6,226 & 347 & 660 & 21 & 94.7\% \\
+    H1437\_CASTLE & PacBio HiFi & 2 & 4 & 7,584 & 2,474 & 2,782 & 90 & 75.4\% \\
+    H2009\_CASTLE & PacBio HiFi & 1 & 1 & 11,831 & 5,444 & 1,403 & 2,855 & 68.5\% \\
+    HCC1395\_PacBio & PacBio HiFi & 3 & 4 & 4,387 & 5,316 & 5,518 & 638 & 45.2\% \\
+    HCC1937\_CASTLE & PacBio HiFi & 6 & 1 & 1,396 & 2,311 & 3,484 & 187 & 37.7\% \\
+    HCC1954\_CASTLE & PacBio HiFi & 1 & 0 & 114 & 787 & 438 & 11 & 12.7\% \\
+    \midrule
+    Total (15 runs) & & 45 & 23 & 75,421 & 40,227 & 29,490 & 10,801 & 65.2\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption[Biallelic inactivation of eight canonical tumor suppressor genes]%
+  {Biallelic inactivation of eight canonical tumor suppressor genes in the pure tumors (1.0 tumor DNA fraction), the subset shown in Figure~5(a). Each row is one gene in one cell line. Nanopore and PacBio HiFi give the number of datasets with the call over the number of datasets of that cell line on that platform (COLO829 and HCC1395 have two nanopore datasets, HG008 has no PacBio HiFi dataset). Hit + LOH, a coding or pathogenic variant inside an LOH segment of LongPhase-TO. HOMDEL, total copy number below 0.5. Called as, whether LongPhase-TO labeled the hit as somatic. A hit inside LOH with a variant allele fraction of at least 0.8 counts as hit + LOH even when it was not labeled somatic. These 38 calls are part of the 68 biallelic calls in Supplementary Table~\ref{tab:downstream-summary}.}
+  \label{tab:canonical-tsg}
+  \footnotesize
+  \begin{tabular}{@{}lllllcc@{}}
+    \toprule
+    Gene & Cell line & Class & Hit & Called as & Nanopore & PacBio HiFi \\
+    \midrule
+    TP53 & H1437 & Hit + LOH & p.R267P & somatic & 1/1 & 1/1 \\
+    TP53 & H2009 & Hit + LOH & p.R273L & somatic & 1/1 & 0/1 \\
+    TP53 & HCC1395 & Hit + LOH & p.R175H & somatic & 2/2 & 1/1 \\
+    TP53 & HCC1937 & Hit + LOH & p.R306* & somatic & 1/1 & 1/1 \\
+    TP53 & HCC1954 & Hit + LOH & p.Y163C & non-somatic & 1/1 & 1/1 \\
+    TP53 & HG008 & Hit + LOH & p.K132T & somatic & 1/1 & -- \\
+    BRCA1 & HCC1395 & Hit + LOH & p.R1751* & non-somatic & 2/2 & 0/1 \\
+    BRCA1 & HCC1937 & Hit + LOH & 5382insC & non-somatic & 1/1 & 1/1 \\
+    CDKN2A & COLO829 & Hit + LOH & p.A68fs & non-somatic & 2/2 & 1/1 \\
+    CDKN2A & H1437 & HOMDEL & -- & -- & 1/1 & 1/1 \\
+    CDKN2A & HCC1395 & HOMDEL & -- & -- & 2/2 & 1/1 \\
+    CDKN2A & HG008 & Hit + LOH & 19.9-kb deletion & non-somatic & 1/1 & -- \\
+    PTEN & COLO829 & Hit + LOH & splice acceptor & non-somatic & 0/2 & 1/1 \\
+    PTEN & HCC1395 & HOMDEL & -- & -- & 1/2 & 1/1 \\
+    PTEN & HCC1937 & HOMDEL & -- & -- & 1/1 & 1/1 \\
+    RB1 & H2009 & HOMDEL & -- & -- & 1/1 & 1/1 \\
+    RB1 & HCC1937 & Hit + LOH & splice donor & non-somatic & 1/1 & 1/1 \\
+    B2M & H2009 & Hit + LOH & p.M1? and p.Q28* & somatic & 1/1 & 1/1 \\
+    LRP1B & HCC1937 & Hit + LOH & p.C2865S and splice acceptor & somatic & 1/1 & 1/1 \\
+    NF1 & HG008 & Hit + LOH & p.K296T & somatic & 1/1 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 
 
 \begin{table}[htbp]
@@ -2239,12 +2324,14 @@ version: v1.8.0 (\url{https://github.com/google/deepsomatic})
 
 \subsection{Phasing}
 \subsubsection{LongPhase-TO}
-version: v1.0.0 (\url{https://github.com/CCU-Bioinformatics-Lab/longphase-to})
+version: C++ build with built-in phasing-informed AMBER/COBALT/PURPLE copy-number modules (branch \texttt{feature/amber-cobalt-purple-integration}, commit \texttt{d8078b2}, \url{https://github.com/CCU-Bioinformatics-Lab/longphase-to})
 \label{supp:longphaseto}
 \begin{verbatim}
   # CALLER = clairs_to_ss, clairs_to_ssrs or deepsomatic_to
   # add --loh to write the detected LOH segments as a BED file
   # k = --somaticConnectAdjacent (default 6), left at default
+  # built-in C++ copy-number fit (LOH BAF restoration, phased BAF HMM, LOH TDF
+  # window and 2x ploidy scale correction are enabled by default; lambda = 0.8)
   # optional: --pon-file / --strict-pon-file add user-supplied normal panels
   # (not used in the benchmarks; the germline labels of the caller were used)
   # add --methyl-xgb to enable the optional methylation-aware recalibration
@@ -2256,13 +2343,19 @@ version: v1.0.0 (\url{https://github.com/CCU-Bioinformatics-Lab/longphase-to})
   -s ${VCF} \
   -t ${THREADS} \
   --caller ${CALLER} \
+  --amber-loci ${AMBER_LOCI} \
+  --amber-excluded-bed ${AMBER_EXCLUDED_BED} \
+  --cobalt-gc-profile ${GC_PROFILE} \
+  --cobalt-excluded-regions ${COBALT_EXCLUDED_TSV} \
+  --cobalt-diploid-bed ${DIPLOID_BED} \
+  --purple-output-dir ${PURPLE_OUT_DIR} \
   -o ${OUTPUT}
 \end{verbatim}
 
-\noindent LongPhase-TO has no platform-specific setting. In the cross-platform analysis (Supplementary Figures~\ref{fig:pacbio-snv-recalibration} and~\ref{fig:pacbio-indel-recalibration}), the PacBio HiFi datasets were processed with the same command and the same nanopore-trained triplet-graph models. ClairS-TO and DeepSomatic-TO were run with their PacBio HiFi models on the same data, so the somatic recalibration was evaluated off its training platform.
+\noindent LongPhase-TO has no platform-specific setting. The copy-number, BAF and purity--ploidy modules are rewritten in C++ inside \texttt{longphase-to phase} and run in memory on the shared BAM scan with the Hartwig GRCh38 reference resources (\texttt{AmberGermlineSites.38.tsv.gz}, \texttt{tumorOnlyExcludedSnp.38.bed}, \texttt{GC\_profile.1000bp.38.cnp}, excluded regions TSV and \texttt{DiploidRegions.38.bed.gz}; \texttt{--ensembl\_data\_dir} is optional). All phasing-informed modifications are enabled by default (Supplementary Table~\ref{tab:tdf-parameters}). In the cross-platform analysis (Supplementary Figures~\ref{fig:pacbio-snv-recalibration} and~\ref{fig:pacbio-indel-recalibration}), the PacBio HiFi datasets were processed with the same command and the same nanopore-trained triplet-graph models. ClairS-TO and DeepSomatic-TO were run with their PacBio HiFi models on the same data, so the somatic recalibration was evaluated off its training platform.
 
 \subsubsection{LongPhase}
-version: v1.7.3 (\url{https://github.com/twolinin/longphase})
+version: v2.0.0 (cell-line phasing contiguity) and v2.1.2 (HG008 phasing accuracy and \texttt{longphase compare}) (\url{https://github.com/twolinin/longphase})
 \label{supp:longphase}
 \begin{verbatim}
   longphase phase \
@@ -2409,7 +2502,7 @@ version: v3.2.0 (\url{https://github.com/VanLoo-lab/ascat})
 
 Purity and ploidy were estimated with PURPLE from AMBER B-allele frequencies and COBALT read-depth ratios. All three tools were run from the container distributed for the official PacBio HiFi-somatic-WDL pipeline, pinned by image digest so that the exact build can be recovered, and the Hartwig Medical Foundation reference bundle \texttt{hmf\_pipeline\_resources.38\_v2.3.0} (\url{https://storage.googleapis.com/hmf-public/HMFtools-Resources/pipeline/oncoanalyser/2.3/38/}) supplied the AMBER germline site list, the COBALT GC profile and the Ensembl annotation directory. Both segmentation steps used a piecewise-constant-fit penalty of $\gamma=1000$, the value adopted by that pipeline for long-read data: AMBER was run from a build with this value fixed (the jar named \texttt{amber.gamma1000.jar}) and COBALT through \texttt{-pcf\_gamma 1000}. The purity search was bounded to the interval $[0.08, 0.99]$.
 
-All three tools were run in tumor-only mode, which each of them selects by the absence of a reference sample, so that PURPLE is evaluated under the same tumor-only constraint as LongPhase-TO. In place of the read-depth baseline that a matched normal would otherwise provide, COBALT was given the consensus diploid-regions file \texttt{DiploidRegions.38.bed.gz} from the same reference bundle, through \texttt{-tumor\_only\_diploid\_bed}. That file is a fixed cohort-level resource built by the tool's authors from a panel of reference samples, recording the genomic windows that typically remain diploid, and is thus the copy-number analogue of a panel of normals: it is identical for every sample, is independent of the tumor under analysis, and introduces no matched-normal information. PURPLE was additionally supplied with the ClairS-TO v0.3.0 somatic SNV calls used throughout this study, through \texttt{-somatic\_vcf}, which lets the purity fit draw on somatic allele frequencies in addition to the AMBER and COBALT profiles.
+All three tools were run in tumor-only mode, which each of them selects by the absence of a reference sample, so that PURPLE is evaluated under the same tumor-only constraint as LongPhase-TO. In place of the read-depth baseline that a matched normal would otherwise provide, COBALT was given the consensus diploid-regions file \texttt{DiploidRegions.38.bed.gz} from the same reference bundle, through \texttt{-tumor\_only\_diploid\_bed}. That file is a fixed cohort-level resource built by the tool's authors from a panel of reference samples, recording the genomic windows that typically remain diploid, and is thus the copy-number analogue of a panel of normals: it is identical for every sample, is independent of the tumor under analysis, and introduces no matched-normal information. PURPLE was run in copy-number-only mode (without \texttt{-somatic\_vcf}), estimating purity, ploidy and copy number solely from the AMBER BAF and COBALT read-depth profiles, matching the inputs of LongPhase-TO's copy-number fit.
 
 \begin{verbatim}
   # Container pinned by digest. The image reference is a single argument; the
@@ -2433,7 +2526,7 @@ All three tools were run in tumor-only mode, which each of them selects by the a
     -pcf_gamma 1000 -validation_stringency SILENT \
     -output_dir ${COBALT_DIR}
 
-  # PURPLE: joint purity and ploidy fit (tumor-only)
+  # PURPLE: joint purity and ploidy fit (tumor-only, copy-number-only mode)
   java -jar purple.jar \
     -tumor ${TUMOR} \
     -amber ${AMBER_DIR} -cobalt ${COBALT_DIR} \
@@ -2441,15 +2534,14 @@ All three tools were run in tumor-only mode, which each of them selects by the a
     -gc_profile GC_profile.1000bp.38.cnp \
     -ensembl_data_dir ${ENSEMBL_DIR} \
     -min_purity 0.08 -max_purity 0.99 \
-    -somatic_vcf ${TUMOR}.somatic.snv.vcf.gz \
     -output_dir ${PURPLE_DIR}
 \end{verbatim}
 
 
 \subsection{Benchmarking}
-\subsubsection{Som.py}
-(\url{https://github.com/Illumina/hap.py})
+\subsubsection{Somatic variant evaluation}
 \label{supp:sompy}
+For standalone ClairS-TO and DeepSomatic-TO, records with \texttt{FILTER=PASS} were evaluated. For LongPhase-TO, recalibrated somatic calls were selected by phased somatic genotype (\texttt{0|0}, \texttt{.|0}, \texttt{0|.}; below 0.9 tumor DNA fraction this selects the same records as \texttt{FILTER=PASS}). Variants were compared against the corresponding truth VCF and high-confidence BED regions by exact-allele matching (and verified with \texttt{som.py} from \url{https://github.com/Illumina/hap.py}):
 \begin{verbatim}
   docker run -it --rm \
     -v ${INPUT_DIR}:${INPUT_DIR} \
