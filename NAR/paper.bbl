@@ -242,6 +242,20 @@ Priestley, P., Baber, J., Lolkema, M.~P., Steeghs, N., de~Bruijn, E., Shale,
 Pan-cancer whole-genome analyses of metastatic solid tumours.
 {\em Nature,} {\bf 575}(7781), 210--216.
 
+\bibitem{nikzainal2012}
+Nik-Zainal, S., Van~Loo, P., Wedge, D.~C., Alexandrov, L.~B., Greenman, C.~D.,
+  Lau, K.~W., Raine, K., Jones, D., Marshall, J., Ramakrishna, M., et al.
+  (2012)
+The life history of 21 breast cancers.
+{\em Cell,} {\bf 149}(5), 994--1007.
+
+\bibitem{bielski2018}
+Bielski, C.~M., Zehir, A., Penson, A.~V., Donoghue, M. T.~A., Chatila, W.,
+  Armenia, J., Chang, M.~T., Schram, A.~M., Jonsson, P., Bandlamudi, C., et al.
+  (2018)
+Genome doubling shapes the evolution and prognosis of advanced cancers.
+{\em Nature Genetics,} {\bf 50}(8), 1189--1195.
+
 \bibitem{fang2021}
 Fang, L.~T., Zhu, B., Zhao, Y., Chen, W., Yang, Z., Kerrigan, L., Langenbach,
   K., de~Mars, M., Lu, C., Idler, K., et al. (2021)
@@ -264,19 +278,5 @@ Cancer Epigenetics: An Overview.
 Zhang, N., Wu, H., Zhang, W., Wang, J., Wu, H., and Zheng, X. (2015)
 Predicting tumor purity from methylation microarray data.
 {\em Bioinformatics,} {\bf 31}(21), 3401--3405.
-
-\bibitem{bielski2018}
-Bielski, C.~M., Zehir, A., Penson, A.~V., Donoghue, M. T.~A., Chatila, W.,
-  Armenia, J., Chang, M.~T., Schram, A.~M., Jonsson, P., Bandlamudi, C., et al.
-  (2018)
-Genome doubling shapes the evolution and prognosis of advanced cancers.
-{\em Nature Genetics,} {\bf 50}(8), 1189--1195.
-
-\bibitem{nikzainal2012}
-Nik-Zainal, S., Van~Loo, P., Wedge, D.~C., Alexandrov, L.~B., Greenman, C.~D.,
-  Lau, K.~W., Raine, K., Jones, D., Marshall, J., Ramakrishna, M., et al.
-  (2012)
-The life history of 21 breast cancers.
-{\em Cell,} {\bf 149}(5), 994--1007.
 
 \end{thebibliography}

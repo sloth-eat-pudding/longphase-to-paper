@@ -125,13 +125,30 @@ The eight benchmark datasets are consistent across scripts: `COLO829_ONT`, `COLO
   (figures, table) as an optional module evaluated in separate runs. LongPhase-TO has no platform preset
   in use: `--ont`/`--pb` have no effect since commit a0281ee, so do not show them in LongPhase-TO commands.
   **LOH coverage fraction λ = 0.8 for all samples** (author decision, 2026-11-17): the release default
-  (commit 401d586). The `Revision_2026-11/` cell-line TSVs were made at λ = 0.9 (a032938); replace their
-  numbers with the λ = 0.8 export when the student delivers it. HG008 figures and Fig 4(c) use HG008 at 0.8.
+  (commit 401d586). Testing confirmed λ = 0.8 and λ = 0.9 produce identical results on the cell-line panels,
+  so all datasets (cell lines and HG008) are unified under λ = 0.8.
+  **NAR Figure 2 (author decision, 2026-11-29):** drawn entirely by `NAR/figures/fig2_full.py` (writes
+  `NAR/Figure_2.pdf`); `NAR/Figure_2.pptx` is no longer the source. Axes are placed in inches so panel edges align.
+  Panel e is drawn in pure Python (no bitmap reuse) and must match the original high-resolution bitmap (author,
+  2026-11-29): `NAR/figures/fig2e_source/extract_fig2e_tracks.py` measures the CytoScan HD bars/glyphs, LongPhase-TO
+  segments and cytoband colors from the original images (chr1-22 from the 5010 px version, chrX/chrY from the
+  1438 px version) into `fig2e_tracks.tsv` / `fig2e_palette.tsv`; `verify_fig2e.py` checks the render column by
+  column against the original (`verify_fig2e.txt`, `verify_fig2e.png`). Do not substitute other LOH files.
+  The ChAS decorations of the original are not drawn (author, 2026-11-29): no hourglass icons, no cyan baseline,
+  square ends. A short CytoScan call that the original drew as an icon is a narrow bar (min 0.4 pt) at the icon center.
   **NAR Figure 3 (author decision, 2026-11-17):** F1 of each dataset, grouped by platform ((a) nanopore SNV + indel, (b) PacBio HiFi SNV + indel)
   (`NAR/figures/fig3_recalibration.py`); precision/recall grids in the Supplement. Style "gray before, color
   after": caller alone = gray dashed, open circle (ClairS-TO) / open square (DeepSomatic-TO); with LongPhase-TO =
   solid navy `#3B4992` (ClairS-TO) / red `#EE0000` (DeepSomatic-TO); open axes, no grid. Figures read the
   Supplementary tables, not the TSVs.
+  **NAR Figure 1(d) (author decision, 2026-11-29):** native PowerPoint shapes (group "Panel d (native)") in
+  `NAR/Figure_1.pptx`, built by `NAR/figures/fig1d_native.py` (Calibri 12-14 pt, HP1/HP2 colors, fills the panel
+  box). Do not insert it as a picture. Content: LOH map, haplotype BAF per segment (LOH segment last), one mark per segment
+  on an "Implied tumor DNA fraction" axis with arrows from the four segments above, the f0-bounded purity × ploidy
+  search with a "best fit" star on a grid candidate, and "Major + minor copy number" blocks in gray (not HP colors:
+  the fit does not assign copies to HP1/HP2); no output tags. All values come from one schematic mixture (the best-fit
+  candidate): segments with one minor copy share f_r = f(1 - 2/psi), LOH segments give f. Method only: never show PURPLE
+  or other comparators; no math, no panel references, no 2× ploidy check. Export the PDF through PowerPoint.
 - **Math symbols:** prefer LaTeX macros (`$\ge$`, `$\le$`, `$\times$`) over literal Unicode — a
   literal `≥` in the Supplement broke the `pdflatex` build.
 - **No em dashes in prose.** Do not use em dashes (`—` or LaTeX `---`) in manuscript text. Recast

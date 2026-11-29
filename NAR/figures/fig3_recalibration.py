@@ -109,9 +109,7 @@ def figure3(by='platform', draft=None):
                 ax.set_yticks([0, 0.5, 1.0] if vt == 'SNV' else [0, 0.4, 0.8])
                 style_axes(ax)
                 ax.set_title(name.replace('_', ' '), fontsize=5.3 if len(ds) > 8 else 5.8,
-                             fontweight='bold' if name == 'HG008' else 'normal', color=INK, pad=2)
-                if name == 'HG008':
-                    ax.set_facecolor('#f7f6f3')
+                             color=INK, pad=2)
                 if c > 0:
                     ax.tick_params(labelleft=False)
                 else:
